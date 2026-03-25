@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【專業連線社區】弱勢社群支援活動 腦力激盪平台</title>
+    <style>
+        :root {
+            --primary: #2b5876;
+            --secondary: #4e4376;
+            --accent: #ff758c;
+            --accent-hover: #ff7eb3;
+            --bg-light: #f4f7f6;
+            --text-dark: #333;
+            --card-bg: #ffffff;
+            --success: #27ae60;
+            --error: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, var(--bg-light) 0%, #e0eafc 100%);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            padding: 40px;
+            box-sizing: border-box;
+            min-height: 85vh;
+            position: relative;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 0;
+            margin-bottom: 30px;
+            border-bottom: 3px dashed #ddd;
+            padding-bottom: 15px;
+        }
+
+        /* 視圖切換 */
+        .view-section { display: none; animation: fadeIn 0.5s ease-out; }
+        .active-view { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 首頁 3x3 網格佈局 */
+        .grid-menu {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            align-items: center;
+            justify-items: center;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .center-avatar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+
+        .center-avatar img {
+            width: 160px; height: 160px; background: #fff; border-radius: 50%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 5px solid var(--accent);
+        }
+
+        .disc-btn {
+            width: 100%; height: 100%; min-height: 120px;
+            background: linear-gradient(135deg, #ffffff, #f9f9f9);
+            border: 2px solid #eaeaea; border-radius: 16px;
+            cursor: pointer; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-size: 18px; font-weight: bold; color: var(--primary);
+            transition: all 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            padding: 15px; box-sizing: border-box; text-align: center;
+        }
+        .disc-btn:hover {
+            transform: scale(1.05); border-color: var(--accent);
+            box-shadow: 0 10px 25px rgba(255, 117, 140, 0.3);
+            background: linear-gradient(135deg, #fff, #fff0f2);
+        }
+        .disc-btn .icon { font-size: 35px; margin-bottom: 10px; }
+
+        .header-action { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .btn-back { background: #eee; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; color: #555; }
+        .btn-back:hover { background: #ddd; }
+        
+        .disc-header { display: flex; align-items: center; gap: 20px; background: #fdfefe; padding: 20px; border-radius: 16px; border: 1px solid #eee; margin-bottom: 30px; }
+        .disc-header img { width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--primary); background: #e0eafc;}
+        .disc-header h2 { margin: 0; color: var(--primary); font-size: 28px; }
+
+        .professions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .prof-btn { background: white; border: 2px solid #dcdde1; border-radius: 12px; padding: 20px; cursor: pointer; transition: 0.3s; text-align: left; display: flex; align-items: center; gap: 15px; }
+        .prof-btn img { width: 60px; height: 60px; border-radius: 50%; background: #f0f3f8; }
+        .prof-btn div { flex: 1; }
+        .prof-btn h3 { margin: 0 0 5px 0; color: var(--secondary); font-size: 20px;}
+        .prof-btn:hover { border-color: var(--primary); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); background: #f8fafd; }
+
+        .special-item { grid-column: 1 / -1; background: linear-gradient(135deg, #fffbf0 0%, #fff2d9 100%); border: 3px dashed #f39c12; padding: 30px !important; }
+        .special-item:hover { border-style: solid; transform: translateY(-5px); box-shadow: 0 15px 30px rgba(243, 156, 18, 0.3) !important; border-color: #d35400; background: linear-gradient(135deg, #fff2d9 0%, #ffeaa7 100%); }
+
+        /* ================= 解鎖測驗區 (飛鏢靶心) ================= */
+        .quiz-container { max-width: 700px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.05); border: 2px solid #eee; text-align: center;}
+        
+        .dartboard-wrapper { position: relative; width: 180px; height: 180px; margin: 0 auto 30px; }
+        .dartboard { 
+            width: 100%; height: 100%; border-radius: 50%;
+            background: radial-gradient(circle, var(--error) 10%, #fff 10%, #fff 25%, var(--primary) 25%, var(--primary) 40%, #fff 40%, #fff 55%, var(--error) 55%, var(--error) 70%);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15); border: 6px solid var(--primary); position: relative; overflow: hidden;
+        }
+        .bullseye { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 14%; height: 14%; background: #f1c40f; border-radius: 50%; box-shadow: inset 0 2px 5px rgba(0,0,0,0.3); }
+        
+        .dart-item {
+            position: absolute; font-size: 55px; z-index: 10;
+            bottom: -60px; right: -60px; opacity: 0; transform: rotate(-45deg);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+        .dart-item.hit-center { top: 40px; left: 55px; opacity: 1; transform: rotate(-20deg); }
+        .dart-item.hit-edge { top: 15px; left: 120px; opacity: 1; transform: rotate(25deg); }
+
+        .quiz-title { color: var(--highlight); font-size: 18px; margin-bottom: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px;}
+        .quiz-question { font-size: 22px; color: var(--primary); font-weight: bold; margin-bottom: 30px; line-height: 1.5;}
+        
+        .quiz-options { display: flex; flex-direction: column; gap: 15px; }
+        .quiz-opt-btn { 
+            background: #f8fafd; border: 2px solid #dcdde1; padding: 16px 20px; border-radius: 12px; 
+            font-size: 17px; color: #444; cursor: pointer; transition: 0.2s; text-align: left; font-weight: bold;
+        }
+        .quiz-opt-btn:hover { background: #e0eafc; border-color: var(--highlight); transform: translateY(-2px); }
+        .quiz-opt-btn.correct { background: #eafaf1; border-color: var(--success); color: var(--success); }
+        .quiz-opt-btn.wrong { background: #fdf0ef; border-color: var(--error); color: var(--error); opacity: 0.7; }
+        
+        .quiz-feedback { margin-top: 25px; padding: 15px; border-radius: 8px; display: none; font-size: 16px; font-weight: bold; animation: fadeIn 0.3s;}
+        .quiz-feedback.success { background: #eafaf1; color: var(--success); border-left: 5px solid var(--success); }
+        .quiz-feedback.error { background: #fdf0ef; color: var(--error); border-left: 5px solid var(--error); }
+        
+        .btn-next-quiz { background: var(--primary); color: white; padding: 12px 30px; border: none; border-radius: 30px; font-size: 18px; font-weight: bold; margin-top: 25px; cursor: pointer; transition: 0.3s; display: none; box-shadow: 0 5px 15px rgba(43,88,118,0.3);}
+        .btn-next-quiz:hover { background: var(--accent); transform: translateY(-3px); }
+
+        /* ================= 職業分析頁面 (黃金三角) ================= */
+        .triangle-container { position: relative; width: 100%; max-width: 700px; margin: 50px auto; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        .triangle-bg {
+            position: absolute; top: 25%; left: 50%; transform: translateX(-50%); width: 320px; height: 280px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,10 10,90 90,90" style="fill:none;stroke:%23dcdde1;stroke-width:2;stroke-dasharray:5,5;"/></svg>') no-repeat center center; background-size: contain; z-index: 1;
+        }
+        .tri-node { position: relative; z-index: 2; width: 220px; background: white; border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 6px solid; cursor: pointer; transition: 0.3s; }
+        .tri-node:hover { transform: scale(1.08); }
+        .node-top { border-color: #3498db; margin-bottom: 80px; }
+        .node-bottom-row { display: flex; justify-content: space-between; width: 100%; max-width: 600px; gap: 40px; }
+        .node-left { border-color: #e74c3c; }
+        .node-right { border-color: #2ecc71; }
+        .tri-icon { font-size: 40px; margin-bottom: 10px; }
+        .tri-title { font-size: 20px; font-weight: bold; margin-bottom: 10px; color: var(--text-dark); }
+        .tri-btn { background: #f0f3f8; border: none; padding: 8px 15px; border-radius: 20px; color: var(--primary); font-weight: bold; width: 100%; cursor: pointer; transition: 0.2s;}
+        .tri-btn:hover { background: var(--primary); color: white; }
+
+        .guide-questions { background: linear-gradient(to right, #fff9f0, #fff3e0); border-left: 5px solid #f39c12; padding: 20px; border-radius: 10px; margin-top: 40px; }
+        .guide-questions h3 { margin-top: 0; color: #d35400; font-size: 18px; }
+        .guide-questions ul { margin: 0; padding-left: 20px; color: #444; line-height: 1.8; font-size: 16px; font-weight: bold;}
+
+        /* 模態框 (Popups) */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 35px; border-radius: 20px; width: 90%; max-width: 750px; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 25px 50px rgba(0,0,0,0.2); }
+        .close-btn { position: absolute; right: 25px; top: 20px; font-size: 30px; cursor: pointer; color: #aaa; transition: 0.2s;}
+        .close-btn:hover { color: #e74c3c; }
+        .modal-title { border-bottom: 3px solid var(--accent); padding-bottom: 15px; margin-top: 0; color: var(--primary); font-size: 26px;}
+        
+        .ref-item { background: #f8fafd; border: 1px solid #e1e8f0; padding: 20px; border-radius: 12px; margin-bottom: 15px; }
+        .ref-item h4 { margin-top: 0; color: var(--primary); font-size: 19px; display: flex; align-items: center; gap: 10px;}
+        .ref-item p { margin: 8px 0; color: #555; line-height: 1.6; }
+        .tag { background: #e0eafc; color: var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; display: inline-block; margin-bottom: 8px;}
+
+        @media (max-width: 768px) {
+            .grid-menu { grid-template-columns: repeat(2, 1fr); }
+            .disc-btn:nth-child(5) { grid-column: span 2; }
+            .node-bottom-row { flex-direction: column; align-items: center; gap: 20px; }
+            .triangle-bg { display: none; }
+            .node-top { margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="view-home" class="view-section active-view">
+        <h1>🧠 【專業連線社區】弱勢社群支援活動 腦力激盪平台</h1>
+        <p style="text-align:center; color:#666; font-size:18px; margin-bottom: 40px;">請先選擇你所屬的專業學科，尋找你的定位！</p>
+        
+        <div class="grid-menu">
+            <button class="disc-btn" onclick="openDiscipline('健康及生命科學')"><span class="icon">🔬</span>健康及<br>生命科學</button>
+            <button class="disc-btn" onclick="openDiscipline('商業')"><span class="icon">💼</span>商業</button>
+            <button class="disc-btn" onclick="openDiscipline('幼兒、長者及社會服務')"><span class="icon">👨‍👩‍👧‍👦</span>幼兒、長者及<br>社會服務</button>
+            
+            <button class="disc-btn" onclick="openDiscipline('設計創作')"><span class="icon">🎨</span>設計創作</button>
+            <div class="center-avatar">
+                <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Student&backgroundColor=e0eafc" alt="卡通學生">
+                <div style="margin-top: 15px; font-weight: bold; color: var(--primary); font-size:20px; background: #fff; padding: 5px 15px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">我是誰？</div>
+            </div>
+            <button class="disc-btn" onclick="openDiscipline('工程')"><span class="icon">🚧</span>工程</button>
+            
+            <button class="disc-btn" onclick="openDiscipline('酒店及旅遊')"><span class="icon">✈️</span>酒店及旅遊</button>
+            <button class="disc-btn" onclick="openDiscipline('資訊科技')"><span class="icon">💻</span>資訊科技</button>
+            <button class="disc-btn" onclick="openDiscipline('跨學科課程')"><span class="icon">🌐</span>跨學科課程</button>
+        </div>
+    </div>
+
+    <div id="view-discipline" class="view-section">
+        <div class="header-action">
+            <button class="btn-back" onclick="switchView('view-home')">◀ 返回學科目錄</button>
+        </div>
+        
+        <div class="disc-header">
+            <img id="disc-avatar" src="" alt="學科代表">
+            <div>
+                <h2 id="disc-title">學科名稱</h2>
+                <p style="color:#666; font-size:16px; margin: 8px 0 0 0;">你未來想投身哪個具體行業？請選擇你的專業身分以進行挑戰。</p>
+            </div>
+        </div>
+
+        <div class="professions-grid" id="prof-list">
+            </div>
+    </div>
+
+    <div id="view-quiz" class="view-section">
+        <div class="header-action">
+            <button class="btn-back" onclick="switchView('view-discipline')">◀ 返回職業列表</button>
+        </div>
+        
+        <div class="quiz-container">
+            <div class="quiz-title" id="quiz-title-text">解鎖任務 (1/3)</div>
+            <div class="dartboard-wrapper">
+                <div class="dartboard">
+                    <div class="bullseye"></div>
+                </div>
+                <div id="dart-icon" class="dart-item">🎯</div>
+            </div>
+            
+            <div id="quiz-question-text" class="quiz-question">問題載入中...</div>
+            <div id="quiz-options-container" class="quiz-options">
+                </div>
+            
+            <div id="quiz-feedback" class="quiz-feedback">回饋文字</div>
+            <button id="quiz-next-btn" class="btn-next-quiz" onclick="nextQuizQuestion()">下一題 ▶</button>
+        </div>
+    </div>
+
+    <div id="view-brainstorm" class="view-section">
+        <div class="header-action">
+            <button class="btn-back" onclick="switchView('view-discipline')">◀ 返回職業列表</button>
+        </div>
+
+        <div style="text-align: center;">
+            <img id="prof-avatar" src="" style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid #3498db; box-shadow: 0 10px 20px rgba(0,0,0,0.1); background:#fff;">
+            <h2 id="prof-title" style="margin: 15px 0 5px 0; color: var(--primary);">職業名稱</h2>
+            <p style="color:#7f8c8d; margin:0;">太棒了！利用「黃金三角」開始構思你的專屬支援活動吧</p>
+        </div>
+
+        <div class="triangle-container">
+            <div class="triangle-bg"></div>
+            
+            <div class="tri-node node-top">
+                <div class="tri-icon">💼</div>
+                <div class="tri-title">第一步：我的專長</div>
+                <p style="font-size: 13px; color:#666;">我有什麼獨特的技能和優勢？</p>
+                <button class="tri-btn" onclick="openModal('modal-strengths')">🔍 查閱參考專長</button>
+            </div>
+
+            <div class="node-bottom-row">
+                <div class="tri-node node-left">
+                    <div class="tri-icon">👥</div>
+                    <div class="tri-title">第二步：社群需要</div>
+                    <p style="font-size: 13px; color:#666;">他們正面對什麼生活或心理困境？</p>
+                    <button class="tri-btn" style="color:#e74c3c; background:#fdf0ef;" onclick="openModal('modal-needs')">❤️ 選擇弱勢社群</button>
+                </div>
+
+                <div class="tri-node node-right">
+                    <div class="tri-icon">🎉</div>
+                    <div class="tri-title">第三步：舉辦活動</div>
+                    <p style="font-size: 13px; color:#666;">用什麼形式將專長轉化為幫助？</p>
+                    <button class="tri-btn" style="color:#2ecc71; background:#eafaf1;" onclick="openModal('modal-activities')">💡 參考活動庫</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="guide-questions">
+            <h3>🤔 構思活動時，請嘗試回答以下問題：</h3>
+            <ul>
+                <li>你的專業技能（專長），可以如何直接或間接地解決這個社群的某個痛點（需要）？</li>
+                <li>若舉辦這個活動，你的職業背景能為活動加入什麼「別人做不到」的特色元素？</li>
+                <li>這個活動是真的切合他們最迫切的需要，還是只流於表面形式？</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<div id="modal-strengths" class="modal" onclick="if(event.target===this) closeModal('modal-strengths')">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('modal-strengths')">&times;</span>
+        <h2 class="modal-title">💼 參考專長與工作範疇</h2>
+        <div id="content-strengths"></div>
+    </div>
+</div>
+
+<div id="modal-needs" class="modal" onclick="if(event.target===this) closeModal('modal-needs')">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('modal-needs')">&times;</span>
+        <h2 class="modal-title" style="border-color:#e74c3c;">❤️ 弱勢社群與迫切需要</h2>
+        <p style="color:#666;">請選擇一個群體，並從中挑選 1 至 3 個你希望透過活動解決的需求：</p>
+        
+        <div class="ref-item">
+            <h4>👵 獨居或雙老長者</h4>
+            <span class="tag">健康衰退</span><span class="tag">社交孤立</span><span class="tag">家居安全</span>
+            <p><strong>生活需要：</strong> 缺乏日常陪伴導致心理孤獨；防騙意識薄弱；居所可能存在跌倒或漏電風險但無力維修；缺乏接收社區資訊的渠道。</p>
+        </div>
+        <div class="ref-item">
+            <h4>👨‍👩‍👧‍👦 低收入 / 基層家庭</h4>
+            <span class="tag">經濟匱乏</span><span class="tag">跨代貧窮</span><span class="tag">照顧壓力</span>
+            <p><strong>生活需要：</strong> 父母工時長導致兒童缺乏課後支援與藝術發展機會；家庭缺乏資源進行健康檢查；居住在劏房導致空間擠迫與心理壓力。</p>
+        </div>
+        <div class="ref-item">
+            <h4>🦽 肢體傷健人士</h4>
+            <span class="tag">出行受限</span><span class="tag">就業困難</span><span class="tag">社會認同</span>
+            <p><strong>生活需要：</strong> 居所需要無障礙設施改裝；缺乏參與戶外休閒娛樂的機會；渴望獲得技能培訓以提升就業競爭力及社會認同感。</p>
+        </div>
+        <div class="ref-item">
+            <h4>🌍 少數族裔家庭</h4>
+            <span class="tag">語言障礙</span><span class="tag">文化差異</span><span class="tag">資訊脫節</span>
+            <p><strong>生活需要：</strong> 在求職、看病或申請政府福利時面臨溝通困難；兒童在學習中文上面臨挑戰；需要更多跨文化共融的社區交流平台。</p>
+        </div>
+    </div>
+</div>
+
+<div id="modal-activities" class="modal" onclick="if(event.target===this) closeModal('modal-activities')">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('modal-activities')">&times;</span>
+        <h2 class="modal-title" style="border-color:#2ecc71;">💡 香港常見社區支援活動庫</h2>
+        <p style="color:#666;">參考以下常見活動形式，並思考如何加入你的專業特色：</p>
+        
+        <div class="ref-item">
+            <h4>1. 技能傳授工作坊 (Skill Workshop)</h4>
+            <p><strong>操作方法：</strong> 邀請受惠者到中心，由專業學生分組教授實用技能（如手機防騙、舊衣改造、簡單烹飪）。</p>
+            <p><strong>優點：</strong> 授人以漁，直接提升他們的生活自理能力或減輕開支，互動性極高。</p>
+        </div>
+        <div class="ref-item">
+            <h4>2. 社區微旅行 / 導賞團 (Community Tour)</h4>
+            <p><strong>操作方法：</strong> 安排交通與無障礙路線，帶領鮮少外出的長者或家庭參觀展覽、酒店或郊外。</p>
+            <p><strong>優點：</strong> 擴闊視野，提供優質的休閒娛樂與感官刺激，改善心理健康。</p>
+        </div>
+        <div class="ref-item">
+            <h4>3. 專業諮詢與快測站 (Pro-bono Service)</h4>
+            <p><strong>操作方法：</strong> 在社區會堂設立攤位，為街坊提供一對一的免費健康快測、財務諮詢或手機健檢。</p>
+            <p><strong>優點：</strong> 直接解決迫切的痛點，能迅速評估風險並轉介後續社福資源。</p>
+        </div>
+        <div class="ref-item">
+            <h4>4. 節日同樂宴會 / 表演 (Festive Event)</h4>
+            <p><strong>操作方法：</strong> 籌辦大型午餐會或晚宴，加入舞台表演、互動遊戲與物資福袋派發。</p>
+            <p><strong>優點：</strong> 營造強烈的節日氣氛與溫暖感，有效打破社交孤立，為社區注入正能量。</p>
+        </div>
+        <div class="ref-item">
+            <h4>5. 家居改善大行動 (Home Improvement)</h4>
+            <p><strong>操作方法：</strong> 組織義工隊直接上門，進行家居清潔、加裝防跌扶手或維修老化水電。</p>
+            <p><strong>優點：</strong> 從根本上消除居住安全隱患，成效最為具體且長遠。</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==========================================
+// 錯誤選項與回饋機制資料庫 (多樣化與貼近現實的錯誤引導)
+// ==========================================
+const wrongPools = {
+    "健康及生命科學": {
+        strengths: [
+            {text: "進行開胸及微創外科手術", fb: "這是外科醫生的專長！請回想你的檢測、配藥或輔助醫療硬技能。"},
+            {text: "負責全港道路及交通的城市規劃", fb: "這是土木工程師的工作！請聚焦於生命科學與健康範疇。"},
+            {text: "審核上市公司的年度財務報表", fb: "這屬於會計師的專業，你的專長應與健康數據或衛生相關。"}
+        ],
+        helps: [
+            {text: "直接派發每人一萬元的醫療現金津貼", fb: "我們通常無法直接派發現金，應以『專業技術與知識』提供實質幫助。"},
+            {text: "強制沒收他們家中所有的不健康食品", fb: "支援服務講求『尊重』，我們不能強迫受助者，只能提供引導與健康建議。"},
+            {text: "代替他們去公立醫院排隊看病", fb: "這雖然熱心，但沒有發揮到你的醫療與科學專長！"}
+        ],
+        improvements: [
+            {text: "負責全額支付他們未來所有的醫療費用", fb: "這屬於政府或保險的經濟援助範疇，活動旨在提供『預防與保健建議』。"},
+            {text: "改變社區的整體人口老化結構", fb: "人口結構是宏觀社會現象，單一活動的成效應聚焦於『改善受惠者的個人健康管理』。"},
+            {text: "強制他們每天必須到醫院報到", fb: "醫療支援應該是輔助性質，我們不能限制他們的行動自由，應以『教育和引導』為主。"}
+        ]
+    },
+    "商業": {
+        strengths: [
+            {text: "研發新型電腦晶片與處理器", fb: "這是硬體工程師的專長！商業人才應聚焦於市場、財務或人事管理。"},
+            {text: "進行樓宇結構與地基安全勘探", fb: "這屬於建築與測量專業，請回顧你的商業策劃能力。"},
+            {text: "為病人處方及派發各類精神科藥物", fb: "這是醫護人員的責任，你的專長在於資源分配與市場洞察。"}
+        ],
+        helps: [
+            {text: "駭入銀行系統幫他們修改存款數字", fb: "這是嚴重的違法行為！商業支援必須建立在合法合規的基礎上。"},
+            {text: "強行接管他們的銀行戶口代為投資", fb: "我們只能提供『理財建議與教育』，絕不能侵犯他人的財產自主權。"},
+            {text: "免費贈送每人一層全新落成的海景豪宅", fb: "這超出了企業社會責任的合理資源範圍，幫助必須『切合實際且可持續』。"}
+        ],
+        improvements: [
+            {text: "直接提供大筆創業資金讓他們開公司", fb: "派發大筆資金不屬於一般的社區活動範疇，我們提供的是『知識、技巧或資源配對』。"},
+            {text: "保證他們未來一定能進入大型跨國企業工作", fb: "我們能『提升競爭力與自信』，但無法給出絕對的就業保證。"},
+            {text: "代替他們決定所有家庭開支的去向", fb: "理財教育是為了讓他們『學會自主管理』，而不是剝奪他們的財務決定權。"}
+        ]
+    },
+    "幼兒、長者及社會服務": {
+        strengths: [
+            {text: "編寫複雜的手機應用程式代碼", fb: "這是 IT 專員的領域！你的專長應更偏向人本服務與心理關懷。"},
+            {text: "駕駛民航客機進行國際航線飛行", fb: "這偏離了你的專業，請聚焦於幼教、安老或社會福利範疇。"},
+            {text: "設計及建造大型跨海大橋", fb: "這是土木工程師的專長，你的強項在於「以人為本」的輔導與照顧。"}
+        ],
+        helps: [
+            {text: "強行將長者送進安老院並沒收鑰匙", fb: "社福工作極度強調『尊重案主自決』，絕不能使用強制手段。"},
+            {text: "替家長打罵及體罰不聽話的兒童", fb: "這是絕對錯誤且違法的做法！我們應提供正向的行為輔導。"},
+            {text: "每天 24 小時無間斷代替家長照顧孩子", fb: "社福服務旨在『支援與同行』，而非完全剝奪或取代照顧者的責任。"}
+        ],
+        improvements: [
+            {text: "代替家長承擔照顧孩子的所有日常責任", fb: "社福服務旨在『提供喘息空間與支援』，而非完全取代家庭本身的照顧角色。"},
+            {text: "強制所有社區居民每天必須陪長者聊天", fb: "建立社區網絡需要自然地『引導與鼓勵』，不能用強制手段要求居民參與。"},
+            {text: "解決全港安老院舍宿位不足的問題", fb: "宿位不足是宏觀政策問題，活動的成效應放在『改善眼前長者的生活質素或心理健康』上。"}
+        ]
+    },
+    "設計創作": {
+        strengths: [
+            {text: "進行心理創傷的深度催眠治療", fb: "這是臨床心理學家的專業！設計師應利用視覺或空間美學來解決問題。"},
+            {text: "處理複雜的會計核數與稅務申報", fb: "這屬於會計師的職責，請回想你的創意與設計硬技能。"},
+            {text: "檢測食品中的化學添加劑成分", fb: "這是化驗人員的工作，你的專長在於美學與資訊傳達。"}
+        ],
+        helps: [
+            {text: "強制丟掉他們家中所有不符合美學的舊傢俬", fb: "設計應『以人為本』並尊重物主，不能強加自己的審美觀於他人。"},
+            {text: "替他們完成所有學校的美術與勞作功課", fb: "這會剝奪他們的學習機會！我們應該是『教導與啟發』而非代勞。"},
+            {text: "免費贈送他們一身國際頂級名牌衣物", fb: "這缺乏可持續性，我們應利用設計專長提供『升級再造』或『實用改造』的幫助。"}
+        ],
+        improvements: [
+            {text: "負責全額支付他們居所的全面翻新裝修費", fb: "全面翻新的費用龐大，設計活動更側重於『低成本的美化或實用空間優化』。"},
+            {text: "保證他們的手工作品能取代市面上的主流品牌", fb: "幫助他們建立品牌是為了『增加自信與額外收入』，而非以擊敗主流商業品牌為目標。"},
+            {text: "強制區內所有店鋪必須使用他們的設計", fb: "藝術與設計推廣應以『吸引和感染』大眾為主，不能用強制手段。"}
+        ]
+    },
+    "工程": {
+        strengths: [
+            {text: "為病人進行針灸及推拿治療", fb: "這是中醫師或物理治療師的專長！請聚焦於你的機電或建築硬技能。"},
+            {text: "策劃國際品牌的公關營銷策略", fb: "這屬於商業人才的領域，你的專長在於解決物理與結構上的難題。"},
+            {text: "在交響樂團中擔任首席小提琴手", fb: "這偏離了工程範疇，請回想你的測量、BIM或維修專長。"}
+        ],
+        helps: [
+            {text: "強行拆除他們不喜歡的鄰居房屋", fb: "這是違法行為！工程支援必須在合法及授權的範圍內進行。"},
+            {text: "免費送他們一層全新落成的海景豪宅", fb: "資源有限，我們應以『實用的修補或安全改裝』來提供切實的幫助。"},
+            {text: "代替政府重新規劃並重建整個舊區", fb: "這超越了單一活動的能力範圍，幫助應聚焦於『家居或社區設施的局部改善』。"}
+        ],
+        improvements: [
+            {text: "免費為整個舊區的所有大廈進行重建", fb: "社區重建是龐大的政府項目，工程志願活動通常聚焦於『小型的家居安全改善或局部維修』。"},
+            {text: "保證維修後的設施未來十年絕對不會損壞", fb: "任何設施都有正常的損耗，我們只能『降低即時風險』，無法做出不切實際的永久保證。"},
+            {text: "代替他們繳交每月的電費及水費", fb: "繳費屬於經濟援助，工程專長是幫助他們透過『節能改造』來降低未來的開支。"}
+        ]
+    },
+    "酒店及旅遊": {
+        strengths: [
+            {text: "進行精密的腦部微創手術", fb: "這是腦外科醫生的專長！請回想你在款待與統籌方面的技能。"},
+            {text: "研發新一代的火箭發動機", fb: "這屬於航天工程的領域，你的專長在於客戶體驗與服務管理。"},
+            {text: "審核上市公司的年度財務報表", fb: "這是核數師的工作，請聚焦於餐飲、旅遊或康體策劃。"}
+        ],
+        helps: [
+            {text: "免費送他們環遊世界一年的頭等艙機票", fb: "這超出了社區支援的合理預算，應提供『本地無障礙遊』或『社區體驗』等貼地幫助。"},
+            {text: "每天派發米芝蓮三星大餐給他們", fb: "這缺乏可持續性，我們應提供『平價營養餐單教學』或『節日性的關懷宴會』。"},
+            {text: "強制他們搬入五星級酒店長期居住", fb: "我們無法提供長期的免費住宿，但能以『五星級的款待態度』讓他們感受被尊重。"}
+        ],
+        improvements: [
+            {text: "負擔他們全年所有的餐飲與娛樂開支", fb: "這超出了活動的資源限制，我們提供的是『特定時刻的優質體驗與關懷』。"},
+            {text: "保證他們參加後就不會再有任何生活煩惱", fb: "旅遊與優質款待能『短暫舒緩壓力』，但無法代替他們解決日常生活的所有根本問題。"},
+            {text: "將他們長期安置在酒店的豪華套房內", fb: "酒店與旅遊業的社區支援多為『短期體驗』，而非提供長期的房屋居住解決方案。"}
+        ]
+    },
+    "資訊科技": {
+        strengths: [
+            {text: "進行室內裝修及泥水工程", fb: "這是建築工人的專長！你的強項在於軟體、硬件或網絡技術。"},
+            {text: "治療嚴重的心理及精神疾病", fb: "這屬於精神科範疇，IT人員應利用『科技工具』作為輔助手段。"},
+            {text: "策劃實體的奧林匹克體育競技賽", fb: "這偏向康體統籌，請回想你的編程、大數據或網絡安全專長。"}
+        ],
+        helps: [
+            {text: "駭入銀行系統幫他們修改存款數字", fb: "這是嚴重的犯罪行為！科技必須應用於合法及道德的途徑上。"},
+            {text: "沒收他們的手機以防止他們受騙", fb: "這剝奪了他們的通訊權利！我們應提供『防騙教育與安裝攔截軟件』。"},
+            {text: "每天 24 小時人工幫他們回覆所有訊息", fb: "這浪費了 IT 人力，我們應該『開發自動化工具』或『教導他們使用語音助手』。"}
+        ],
+        improvements: [
+            {text: "直接送給每人一部最新款的頂級智能手機", fb: "派發昂貴硬件不一定能解決問題，IT 支援更著重於『提升數碼技能與防範意識』。"},
+            {text: "駭入詐騙集團的電腦幫他們把錢偷回來", fb: "以暴易暴是違法行為！我們只能『加強系統防護』及『提升他們的防騙知識』。"},
+            {text: "負責為他們回覆所有的日常社交媒體訊息", fb: "科技教學是為了讓他們『學會自己使用』，而不是代替他們進行日常的個人通訊。"}
+        ]
+    },
+    "跨學科課程": {
+        strengths: [
+            {text: "進行單一且重複的會計數據輸入", fb: "跨學科強調『整合與創新』，單一的數據輸入沒有發揮你的跨界優勢！"},
+            {text: "單純的勞力搬運與體力勞動", fb: "雖然值得敬佩，但這並未展現你『藝術結合科技』或『統籌策劃』的核心專長。"},
+            {text: "負責批核銀行的樓宇按揭貸款", fb: "這是金融業的專長，請回想你結合多個學科（如 Art Tech）的獨特技能。"}
+        ],
+        helps: [
+            {text: "用科技強行控制他們的腦電波與情緒", fb: "這不僅違反倫理更是科幻情節！我們應利用『感官體驗』來自然地舒緩情緒。"},
+            {text: "給他們無限的資金購買最頂級的 VR 設備", fb: "資源有限，跨學科的價值在於『用有限資源創造最大且創新的體驗效益』。"},
+            {text: "代替他們永遠生活在完美的虛擬世界中", fb: "虛擬體驗只是『輔助與舒壓』，最終目的是幫助他們更有力量面對現實生活。"}
+        ],
+        improvements: [
+            {text: "讓他們完全活在虛擬世界中逃避現實生活", fb: "Arts Tech 體驗是為了『舒緩壓力與獲得啟發』，最終仍是希望他們有力量面對現實。"},
+            {text: "解決政府跨部門施政的所有官僚問題", fb: "跨學科統籌雖然強調協調，但難以憑單一活動改變整體的公共行政架構。"},
+            {text: "提供涵蓋他們一生所需的醫療及教育基金", fb: "資源有限，跨學科活動的成效在於『創造創新的體驗與解決特定的社區痛點』。"}
+        ]
+    },
+    "自由創作 (不限學科)": {
+        strengths: [
+            {text: "僅僅盲目服從指令而不加任何思考", fb: "自由創作的核心在於『打破常規與創新思考』！"},
+            {text: "完全拒絕與其他學科或背景的人合作", fb: "創新往往來自於『跨界合作與多元融合』。"},
+            {text: "只使用最傳統且過時的方法解決新問題", fb: "自由創作鼓勵你結合獨特興趣，尋找『非傳統的解決方案』。"}
+        ],
+        helps: [
+            {text: "強加自己認為好的事物給受助者", fb: "幫助必須建立在『同理心與實際需求』之上，而非一廂情願。"},
+            {text: "以施捨的高傲心態隨便派發物資", fb: "支援活動應講求『尊重與賦能 (Empowerment)』，讓受助者感到尊嚴。"},
+            {text: "做表面功夫只為了拍大合照交差", fb: "真正的服務學習在於帶來『實質且有溫度的改變』。"}
+        ],
+        improvements: [
+            {text: "強迫政府立刻修改所有相關的社會政策", fb: "雖然活動可以引起關注，但推動政策改變需要長期的倡議，並非單一活動能立刻達成。"},
+            {text: "代替社工與醫生接管他們所有的治療方案", fb: "自由創作應『補充』現有服務的不足，而非『取代』專業的醫療或社福介入。"},
+            {text: "要求所有市民必須捐款支持這個項目", fb: "慈善與社區支援講求自願參與，不能以強迫的方式要求他人支持。"}
+        ]
+    }
+};
+
+// ==========================================
+// 數據庫：包含 8 大學科、職業分析及測驗參數
+// quizParams: [專長選項, 弱勢社群, 提供幫助選項, 活動名稱, 改善情況選項]
+// ==========================================
+const data = {
+    "健康及生命科學": {
+        seed: "Aneka", 
+        professions: [
+            {
+                name: "化驗室技術員", avatar: "Felix",
+                quizParams: ["精準解讀醫療與化驗數據", "基層家庭", "提供免費的健康篩查與指標評估", "社區基礎血液快測站", "及早發現健康風險，減輕未來的醫療負擔"],
+                strengths: `<h4>🔬 工作範疇</h4><p>負責在實驗室操作精密儀器，化驗血液、體液、食物或環境樣本，提供準確的科學數據以協助醫療診斷或安全監測。</p><h4>🌟 專業專長</h4><ul><li><strong>數據解讀：</strong>能精準分析基礎健康指標（如血糖、膽固醇），及早識別健康風險。</li><li><strong>食品安全檢測：</strong>具備評估食材營養與變質風險的能力。</li><li><strong>跨部門協作：</strong>能與醫療及社工團隊緊密合作，將化驗結果轉化為行動建議。</li></ul>`
+            },
+            {
+                name: "配藥員", avatar: "Oliver",
+                quizParams: ["豐富的藥理知識與服藥管理", "獨居長者", "糾正錯誤用藥觀念並整理藥物", "用藥小百科講座", "降低誤服過期藥物的風險，提升居家健康安全"],
+                strengths: `<h4>💊 工作範疇</h4><p>在醫院或藥房協助藥劑師配發藥物，核對處方，並向病人解釋藥物的正確用法與潛在副作用。</p><h4>🌟 專業專長</h4><ul><li><strong>藥理知識：</strong>熟知各類慢性病藥物的特性與相互作用。</li><li><strong>服藥管理：</strong>擅長教導長者使用分類藥盒，糾正自行停藥或亂食偏方的危險習慣。</li><li><strong>物資統籌：</strong>熟悉藥房運作，能高效整合及分類派發予基層的醫療保健物資。</li></ul>`
+            },
+            {
+                name: "視力保健助理", avatar: "Zoe2",
+                quizParams: ["視力篩查與護眼教育", "基層學童", "及早發現近視或弱視問題", "護眼體操與視力快測站", "改善學習時的視覺困難，保障長遠視力健康"],
+                strengths: `<h4>👓 工作範疇</h4><p>協助視光師進行眼科檢查，驗配眼鏡，並向大眾推廣視力保護及眼疾預防知識。</p><h4>🌟 專業專長</h4><ul><li><strong>視力篩查：</strong>能為長者或基層學童進行初步視力快測，及早發現白內障或學童近視問題。</li><li><strong>護眼教育：</strong>懂得將艱澀的眼疾知識轉化為實用的護眼體操或日常保健貼士。</li><li><strong>細心觀察：</strong>在驗眼過程中能敏銳察覺長者或學童的其他潛在健康或情緒問題。</li></ul>`
+            },
+            {
+                name: "助理樹藝師", avatar: "Leo2",
+                quizParams: ["生態保育與樹木風險評估", "行動受限的傷健人士", "策劃安全的無障礙自然生態導賞", "綠色喘息大自然導賞團", "擴闊生活視野，藉接觸大自然舒緩心理壓力"],
+                strengths: `<h4>🌳 工作範疇</h4><p>評估樹木健康與結構安全，策劃及執行樹木護理方案，推廣城市綠化與生態保育。</p><h4>🌟 專業專長</h4><ul><li><strong>生態導賞：</strong>擅長策劃自然保育導賞團，讓鮮少外出的弱勢社群能安全地接觸大自然。</li><li><strong>環境風險評估：</strong>具備評估社區或舊樓周邊樹木倒塌風險的能力，保障居民出入安全。</li><li><strong>綠色療癒：</strong>能帶領基層家庭利用回收物料進行盆栽種植，美化環境兼具心理療癒效果。</li></ul>`
+            },
+            {
+                name: "環境保護主任", avatar: "Mia2",
+                quizParams: ["減廢節能與環境風險評估", "低收入家庭", "提供節約水電及改善家居衛生的方案", "節能減碳綠色生活工作坊", "實質減輕每月水電開支，改善劏房居住衛生"],
+                strengths: `<h4>♻️ 工作範疇</h4><p>監測環境污染數據，推動企業或社區的環保政策、減廢及回收計劃。</p><h4>🌟 專業專長</h4><ul><li><strong>減廢與節能指導：</strong>能教導低收入家庭如何透過節能減碳的日常小習慣，實質減輕水電費開支。</li><li><strong>環保手工藝：</strong>擅長組織舊物回收與升級再造（Upcycling）工作坊，為長者提供休閒手作活動。</li><li><strong>資源永續：</strong>能串聯社區商家，建立食物或日用品的回收再分配網絡。</li></ul>`
+            },
+            {
+                name: "食品品質檢定員", avatar: "Sam2",
+                quizParams: ["食品安全與營養標籤解讀", "少數族裔家庭", "教導避開高糖高鈉的隱藏陷阱", "精明選購超市實戰導賞", "改善日常飲食質量，預防慢性疾病"],
+                strengths: `<h4>🍱 工作範疇</h4><p>在食品加工廠或餐飲集團中，監控食材來源、加工過程及儲存溫度，確保食品符合法定安全標準。</p><h4>🌟 專業專長</h4><ul><li><strong>食安把關：</strong>在舉辦社區慈善宴會或派發食物福袋時，能嚴格把關食物的衛生與保存溫度。</li><li><strong>營養與標籤解讀：</strong>能教導長者及少數族裔如何正確閱讀食品營養標籤，避開高糖高鈉陷阱。</li><li><strong>科學溝通：</strong>能將複雜的食品化學知識轉化為大眾易懂的飲食安全常識。</li></ul>`
+            },
+            {
+                name: "職業安全健康主任", avatar: "George2",
+                quizParams: ["風險評估與人體工學指導", "獨居長者", "找出家居容易滑倒或絆倒的危險黑點", "家居防跌安全評估大行動", "消除居住環境的安全隱患，防止致命意外"],
+                strengths: `<h4>⛑️ 工作範疇</h4><p>評估工作場所的潛在危險，制定安全守則，並調查意外原因以保障員工安全。</p><h4>🌟 專業專長</h4><ul><li><strong>家居防跌評估：</strong>將職場安檢標準應用於獨居長者家中，精準找出容易滑倒的危險黑點。</li><li><strong>人體工學指導：</strong>教導長期從事體力勞動的基層工人正確的搬運姿勢與舒展運動，減少勞損。</li><li><strong>急救危機意識：</strong>具備專業的急救知識，能為社區義工提供突發意外的應變培訓。</li></ul>`
+            },
+            {
+                name: "康復治療助理", avatar: "Chloe2",
+                quizParams: ["體適能訓練與輔具應用教學", "肢體傷健人士", "教導正確使用輪椅等輔助工具", "無障礙社區出行自信訓練", "提升出行的獨立性與自信，促進融入社區"],
+                strengths: `<h4>💆 工作範疇</h4><p>協助物理治療師或職業治療師，帶領病人進行復健運動與儀器治療，促進身體機能恢復。</p><h4>🌟 專業專長</h4><ul><li><strong>體適能訓練：</strong>能為行動不便的長者設計坐在輪椅上也能進行的低強度伸展運動。</li><li><strong>輔具應用教學：</strong>擅長教導傷健人士或長者正確使用拐杖、輪椅等輔助工具，提升出行自信。</li><li><strong>耐心陪伴：</strong>在長期的復健過程中，具備極高的耐心與鼓勵技巧，能有效舒緩受助者的挫折感。</li></ul>`
+            }
+        ]
+    },
+    "商業": {
+        seed: "Jack",
+        professions: [
+            {
+                name: "市場營銷專員", avatar: "Leo",
+                quizParams: ["視覺包裝與品牌推廣策劃", "待業的弱勢青年", "教導如何包裝個人履歷與建立求職品牌", "『職前大翻身』個人品牌工作坊", "提升求職面試時的競爭力與自信心"],
+                strengths: `<h4>📈 工作範疇</h4><p>負責品牌推廣、策劃廣告活動、管理社交媒體，以提升企業形象與產品銷量。</p><h4>🌟 專業專長</h4><ul><li><strong>視覺與文字包裝：</strong>能設計吸引人的宣傳海報與文案，為弱勢青年設計「求職個人品牌」。</li><li><strong>資源整合與贊助：</strong>擅長策劃企劃書，能為慈善活動向企業爭取資源與經費贊助。</li><li><strong>社群洞察：</strong>熟悉大眾心理，能準確捕捉社區痛點，策劃出引起廣泛共鳴的活動。</li></ul>`
+            },
+            {
+                name: "財務策劃顧問", avatar: "George",
+                quizParams: ["預算管理與防範財務風險", "低收入家庭", "教導如何記帳、控制開支並擺脫債務", "精明理財防騙茶座", "改善家庭財政狀況，防止陷入財務危機"],
+                strengths: `<h4>💰 工作範疇</h4><p>為客戶分析財務狀況，提供風險管理、投資、保險及退休規劃的專業建議。</p><h4>🌟 專業專長</h4><ul><li><strong>預算管理：</strong>能教導低收入家庭如何記帳、控制開支並擺脫債務陷阱。</li><li><strong>防騙與風險意識：</strong>熟知金融騙局的運作模式，能有效教導長者保護個人財產。</li><li><strong>長遠規劃：</strong>能協助弱勢群體梳理現有資源，提供可持續的生活理財建議。</li></ul>`
+            },
+            {
+                name: "公關助理", avatar: "Sophie2",
+                quizParams: ["跨界溝通與故事行銷", "少數族裔家庭", "包裝他們的文化故事以引起社會同理心", "跨文化共融故事分享展", "打破社會偏見，提升他們在社區的認同感"],
+                strengths: `<h4>🗣️ 工作範疇</h4><p>處理企業的內外溝通，撰寫新聞稿，籌辦傳媒發佈會，並負責危機管理與維護公眾形象。</p><h4>🌟 專業專長</h4><ul><li><strong>溝通與說服力：</strong>擅長與不同持份者溝通，能有效遊說地區商戶參與社區支援或提供優惠。</li><li><strong>故事行銷：</strong>能發掘並包裝弱勢社群的感人故事，引起傳媒關注與社會廣泛同理心。</li><li><strong>活動主持：</strong>具備優秀的演說技巧，能在社區嘉年華中帶動氣氛，讓參加者賓至如歸。</li></ul>`
+            },
+            {
+                name: "數碼營銷專員", avatar: "Jack2",
+                quizParams: ["社交平台操作與線上推廣", "基層婦女及手作人", "教導如何利用社交平台低成本推銷手作品", "微型創業數碼行銷特訓班", "增加額外經濟收入，實現微型創業夢想"],
+                strengths: `<h4>📱 工作範疇</h4><p>運用大數據、SEO 及社交平台進行線上廣告投放與宣傳，分析網絡流量以優化營銷策略。</p><h4>🌟 專業專長</h4><ul><li><strong>數碼推廣：</strong>能協助基層家庭的手工藝品或 NGO 服務，在社交平台上進行低成本高曝光的宣傳。</li><li><strong>資訊普及化：</strong>懂得運用簡單易明的短影音或長輩圖格式，向長者普及防騙與醫療資訊。</li><li><strong>數據分析：</strong>能透過網上問卷數據分析社區的隱藏需求，精準策劃支援活動。</li></ul>`
+            },
+            {
+                name: "會計助理", avatar: "Oliver2",
+                quizParams: ["精準計算與處理複雜財務報表", "獨居長者", "協助檢查日常帳單及政府津貼申請表", "福利申請文書導航站", "確保他們能順利獲取應有的社會經濟援助"],
+                strengths: `<h4>📊 工作範疇</h4><p>處理日常簿記、核對單據、計算薪酬及編製財務報表，確保企業財務狀況清晰合規。</p><h4>🌟 專業專長</h4><ul><li><strong>財務防護網：</strong>能協助長者及低收入家庭檢查日常帳單，防範隱藏的亂收費陷阱。</li><li><strong>精準預算控制：</strong>在籌辦社區活動時，能將有限的慈善資金發揮最大效用，確保資源用在刀口上。</li><li><strong>細緻嚴謹：</strong>對數字及表格極度敏銳，能指導基層市民填寫複雜的政府津貼及綜援申請表格。</li></ul>`
+            },
+            {
+                name: "銀行櫃檯服務主任", avatar: "Lily2",
+                quizParams: ["異常交易敏銳度與耐心溝通", "獨居長者", "教導識別電話騙案及安全使用數碼理財", "『猜猜我是誰』防騙實戰演習", "保護微薄的養老金免受網絡詐騙損失"],
+                strengths: `<h4>🏦 工作範疇</h4><p>在前線處理客戶的存取款、匯款、外幣兌換等日常交易，並解答基本銀行產品查詢。</p><h4>🌟 專業專長</h4><ul><li><strong>防騙第一線：</strong>對異常的提款或匯款指令極度敏銳，能有效教導長者識別「猜猜我是誰」等電話騙案。</li><li><strong>耐心溝通：</strong>習慣面對各類長者客戶，懂得用最簡單的語言解釋複雜的銀行操作與數碼理財 App。</li><li><strong>敏銳觀察：</strong>在前線服務中能察覺弱勢長者是否有被家人經濟剝削的跡象。</li></ul>`
+            },
+            {
+                name: "物流協調員", avatar: "Toby2",
+                quizParams: ["資源整合與高效運輸路線規劃", "行動受限的獨居長者", "規劃最快捷的路線將急需物資直接送達家中", "『暖心速遞』愛心福袋派發大行動", "解決他們無法親自外出領取物資的困境"],
+                strengths: `<h4>📦 工作範疇</h4><p>統籌貨物的採購、倉儲、包裝及運輸路線，確保物資能在規定時間內以最低成本送達。</p><h4>🌟 專業專長</h4><ul><li><strong>物資調配與分發：</strong>在大型節日能極高效率地規劃義工派發福袋的路線，確保熱食或急需物資準時送達。</li><li><strong>資源整合管理：</strong>懂得如何有系統地分類及儲存社區募捐得來的海量二手物資，避免浪費與混亂。</li><li><strong>供應鏈交涉：</strong>擅長與不同供應商交涉，能為慈善活動爭取最優惠的物資批發價及運輸贊助。</li></ul>`
+            },
+            {
+                name: "人力資源助理", avatar: "Bella2",
+                quizParams: ["面試技巧指導與勞工權益知識", "待業的少數族裔青年", "提供實用的求職技巧特訓與履歷優化", "模擬職場全方位面試特訓", "增加獲聘機會，促進跨代向上流動"],
+                strengths: `<h4>🤝 工作範疇</h4><p>負責員工招聘、面試安排、培訓規劃、薪酬福利計算及處理勞資關係。</p><h4>🌟 專業專長</h4><ul><li><strong>履歷與面試指導：</strong>熟悉僱主心態，能為失業青年、少數族裔或重投職場的婦女提供實用的求職技巧特訓。</li><li><strong>義工招募與培訓：</strong>擅長發掘人才，能為社區活動組織並培訓出具備專業服務態度的義工團隊。</li><li><strong>勞工權益教育：</strong>能為基層勞工講解基本的僱傭條例、工傷賠償及強積金權益，防止他們受剝削。</li></ul>`
+            }
+        ]
+    },
+    "幼兒、長者及社會服務": {
+        seed: "Molly",
+        professions: [
+            {
+                name: "註冊幼稚園教師", avatar: "Lily",
+                quizParams: ["兒童發展心理學與活動帶領技巧", "基層兒童", "設計具啟發性的遊戲與提供情緒安撫", "『童心同樂』親子遊戲日", "促進兒童身心發展，並減輕基層父母的育兒壓力"],
+                strengths: `<h4>🧸 工作範疇</h4><p>策劃及帶領幼兒學習活動，照顧兒童的身心發展，並與家長保持緊密溝通。</p><h4>🌟 專業專長</h4><ul><li><strong>兒童發展心理學：</strong>能針對特殊教育需要 (SEN) 或基層兒童設計啟發性的遊戲。</li><li><strong>帶動氣氛與安撫：</strong>擅長利用故事、音樂和手作吸引注意力，並能迅速安撫不安情緒。</li><li><strong>親職教育指導：</strong>能指導基層父母正確的管教方法，減輕他們的育兒壓力。</li></ul>`
+            },
+            {
+                name: "樂齡活動協調員", avatar: "Chloe",
+                quizParams: ["長者心理掌握與無障礙活動設計", "獨居長者", "策劃適合他們體能的低強度運動與懷舊遊戲", "『想當年』懷舊金曲點唱會", "打破社交孤立，為他們建立朋輩互助網絡"],
+                strengths: `<h4>👵 工作範疇</h4><p>在安老院舍或長者中心策劃康樂、社交及復健活動，促進長者身心健康。</p><h4>🌟 專業專長</h4><ul><li><strong>長者心理掌握：</strong>深刻理解孤獨感與身體機能衰退對長者的打擊，具備極強的同理心與聆聽技巧。</li><li><strong>無障礙活動設計：</strong>能設計適合輪椅人士或視力衰退長者參與的低強度運動與懷舊遊戲。</li><li><strong>朋輩網絡建立：</strong>擅長在小組活動中打破隔膜，促成長者間的互助友誼。</li></ul>`
+            },
+            {
+                name: "幼兒中心工作人員", avatar: "Ruby2",
+                quizParams: ["嬰幼兒日常護理與營養調配", "低收入家庭的新手父母", "示範正確的育兒實務與傳染病預防常識", "新手父母育兒實戰工作坊", "降低照顧幼兒的焦慮感，確保嬰幼兒健康成長"],
+                strengths: `<h4>🍼 工作範疇</h4><p>負責嬰幼兒的日常起居照顧，包括餵食、清潔及基本的生活常識引導。</p><h4>🌟 專業專長</h4><ul><li><strong>育兒實務教學：</strong>能為新手或年輕的基層父母示範正確的嬰幼兒護理與營養調配技巧。</li><li><strong>危機與衛生意識：</strong>熟知傳染病預防標準，能確保社區託兒活動的環境絕對安全與清潔。</li><li><strong>早期身心觀察：</strong>擅長觀察幼兒行為，能及早發現幼兒發展遲緩的跡象並建議轉介。</li></ul>`
+            },
+            {
+                name: "特殊幼兒工作員", avatar: "Finn2",
+                quizParams: ["SEN學童行為輔導與感官統合訓練", "有特殊教育需要的學童 (SEN)", "利用簡單物品設計能促進感官發展的居家遊戲", "SEN學童多感官統合探索樂園", "引導學童穩定情緒，並提供家長喘息空間"],
+                strengths: `<h4>🧩 工作範疇</h4><p>專責照顧及教導有特殊教育需要的學童，設計個別化教育計劃 (IEP)。</p><h4>🌟 專業專長</h4><ul><li><strong>行為輔導技巧：</strong>熟練運用視覺提示及獎勵計劃，引導 SEN 學童穩定情緒並融入群體。</li><li><strong>感官統合訓練：</strong>能利用簡單的日常物品，為基層 SEN 兒童設計能促進感官發展的居家遊戲。</li><li><strong>照顧者喘息支援：</strong>深切理解 SEN 家長的巨大壓力，能組織家長互助小組並提供情緒輔導。</li></ul>`
+            },
+            {
+                name: "社會工作助理 (SWA)", avatar: "Caleb2",
+                quizParams: ["社區資源導航與危機初步評估", "面對突發困難的基層家庭", "建立信任關係並精準轉介社會福利津貼", "社區福利資源導航巡迴站", "緩解燃眉之急的經濟與生活壓力"],
+                strengths: `<h4>🤲 工作範疇</h4><p>協助註冊社工處理個案，家訪探訪，並負責執行及統籌各類社區支援小組與活動。</p><h4>🌟 專業專長</h4><ul><li><strong>社區資源導航：</strong>對各類社會福利、綜援及津貼申請瞭如指掌，能為基層家庭提供精準的實質轉介。</li><li><strong>建立信任關係：</strong>具備專業的訪談技巧，能輕易打破獨居長者或邊緣青年的心理防線。</li><li><strong>危機初步評估：</strong>能敏銳識別潛在的家庭暴力、虐老或情緒崩潰個案，及時介入並通報。</li></ul>`
+            },
+            {
+                name: "安老院舍主管", avatar: "Luna2",
+                quizParams: ["安老設施評估與跨專業協調", "雙老長者家庭", "統籌跨學科義工團隊提供全面的家居照顧建議", "跨專業家居防護與照顧諮詢日", "全面提升長者居家安老的安全性與舒適度"],
+                strengths: `<h4>🏡 工作範疇</h4><p>統籌院舍的日常運作，管理人手調配，確保長者得到妥善的醫療、起居及社交照顧。</p><h4>🌟 專業專長</h4><ul><li><strong>安老設施評估：</strong>具備極高的安全意識，能為長者家居提供防跌及無障礙設施的專業改造建議。</li><li><strong>跨專業協調：</strong>習慣與護士、物理治療師合作，能統籌跨學科的義工團隊提供全面的長者服務。</li><li><strong>認知障礙護理：</strong>熟知如何照顧患有腦退化症的長者，能教導家屬減壓與應對技巧。</li></ul>`
+            },
+            {
+                name: "社區幹事", avatar: "Oscar2",
+                quizParams: ["地區人脈網絡與社區動員力", "居住在舊區劏房的街坊", "收集痛點數據並號召地區商戶提供物資贊助", "街坊睦鄰中秋千人聯歡大會", "凝聚社區力量，提升弱勢社群的社區歸屬感"],
+                strengths: `<h4>🏘️ 工作範疇</h4><p>在地區辦事處工作，聯繫街坊，收集民意，並協助組織各類推廣社區睦鄰關係的活動。</p><h4>🌟 專業專長</h4><ul><li><strong>地區人脈網絡：</strong>熟悉區內大小商戶與 NGO，能輕易號召街坊力量或籌集地區物資贊助。</li><li><strong>社區動員力：</strong>擅長策劃能吸引大批基層市民參與的節日聯歡會或物資派發大會。</li><li><strong>政策倡議與發聲：</strong>懂得收集弱勢社群的痛點數據，轉化為有力的報告向政府或機構爭取資源。</li></ul>`
+            }
+        ]
+    },
+    "設計創作": {
+        seed: "Jasper",
+        professions: [
+            {
+                name: "平面及視覺傳意設計師", avatar: "Sophie",
+                quizParams: ["將複雜資訊視覺化及無障礙介面設計", "獨居長者", "設計字體大、易讀且色彩分明的防騙圖文包", "『長者友善』防騙資訊設計展", "幫助他們輕鬆理解複雜的防騙知識，降低受騙風險"],
+                strengths: `<h4>🖥️ 工作範疇</h4><p>利用排版、插圖、攝影與色彩等視覺元素，設計海報、品牌形象及宣傳品，有效傳達複雜資訊。</p><h4>🌟 專業專長</h4><ul><li><strong>資訊視覺化 (Infographics)：</strong>能將沉悶難懂的防騙指南，轉化為長者與基層容易理解的圖文包。</li><li><strong>品牌包裝與推廣：</strong>擅長為弱勢社群的手作產品建立專業、吸引的品牌形象，提升銷量。</li><li><strong>無障礙介面設計：</strong>能為視障人士設計字體清晰、對比鮮明、容易操作的介面指引。</li></ul>`
+            },
+            {
+                name: "時裝及形象設計師", avatar: "Ivy",
+                quizParams: ["布料剪裁與個人形象造型指導", "低收入家庭的婦女", "教導舊衣改造與提供重投職場的面試形象指導", "『自信衣櫥』舊衣升級再造工作坊", "減輕購買衣物開支，並由外而內提升自信心"],
+                strengths: `<h4>👗 工作範疇</h4><p>設計服裝與配飾，掌握布料特性與剪裁，並提供整體的個人形象指導與造型搭配建議。</p><h4>🌟 專業專長</h4><ul><li><strong>舊物升級再造 (Upcycling)：</strong>教導基層家庭將舊衣物改造成實用家品，減輕開支並推廣環保。</li><li><strong>自信心建立：</strong>為重投職場的弱勢婦女提供面試衣著與形象指導，提升自信。</li><li><strong>實用服裝設計：</strong>為行動不便的長者設計易穿脫、舒適且美觀的「適應性服裝」。</li></ul>`
+            },
+            {
+                name: "產品設計師", avatar: "Max2",
+                quizParams: ["人體工學與樂齡科技輔具設計", "肢體傷健人士", "利用3D打印客製化專屬的生活輔助小工具", "同理心輔具客製化體驗日", "解決日常操作困難，大幅提升生活自理能力"],
+                strengths: `<h4>💡 工作範疇</h4><p>結合人體工學、美學與生產技術，設計出能解決日常生活問題的消費產品或工業產品。</p><h4>🌟 專業專長</h4><ul><li><strong>樂齡科技輔具設計：</strong>針對長者衰退的痛點，改良日常用品（如防滑易握餐具、省力開門器）。</li><li><strong>同理心設計 (Empathy Design)：</strong>深入觀察傷健人士困難，運用 3D 打印為他們客製化輔助小工具。</li><li><strong>可持續設計：</strong>教導社區利用簡單工具與回收物料，動手製作改善家居環境的實用小物件。</li></ul>`
+            },
+            {
+                name: "動畫及數碼媒體設計師", avatar: "Felix2",
+                quizParams: ["數位敘事與動態視覺說故事", "少數族裔兒童", "利用無需依賴文字的生動動畫傳遞社區資源", "跨越語言動畫故事放映會", "打破文化與語言障礙，讓他們更容易獲取社會資訊"],
+                strengths: `<h4>🎬 工作範疇</h4><p>創作 2D/3D 動畫、特效、影片後期製作以及互動媒體內容，透過動態視覺說故事。</p><h4>🌟 專業專長</h4><ul><li><strong>跨越語言障礙：</strong>利用無需依賴文字的生動動畫，向少數族裔傳遞重要的醫療與福利資訊。</li><li><strong>數位敘事 (Storytelling)：</strong>真實而有感染力地訴說弱勢社群的故事，喚起社會共鳴。</li><li><strong>互動體驗營造：</strong>開發互動小遊戲或 AR 濾鏡，吸引年輕一代關注社區支援活動。</li></ul>`
+            },
+            {
+                name: "活動、展覽及表演空間設計師", avatar: "Zoe",
+                quizParams: ["空間體驗營造與無障礙動線規劃", "行動不便的長者", "佈置具懷舊氣氛且方便輪椅安全出入的展覽空間", "『時光倒流』無障礙社區懷舊展", "打破生活的沉悶，提供安全且愉悅的休閒體驗"],
+                strengths: `<h4>🎪 工作範疇</h4><p>規劃展覽場地、舞台佈景、商業櫥窗及臨時活動空間的視覺佈置與人流動線。</p><h4>🌟 專業專長</h4><ul><li><strong>空間體驗營造：</strong>利用有限預算與環保物料，為社區中心佈置出極具節日氣氛的活動空間。</li><li><strong>無障礙動線規劃：</strong>在策劃大型活動時，專業評估並設計出方便輪椅人士出入的展覽動線。</li><li><strong>沉浸式互動：</strong>結合燈光與佈景，為 SEN 學童創造能舒緩情緒的體驗空間。</li></ul>`
+            },
+            {
+                name: "室內設計師", avatar: "Ruby",
+                quizParams: ["實用美學設計與空間佈局", "居住在劏房的基層家庭", "運用色彩與低成本物資優化狹小的收納空間", "『空間魔法師』家居美化大行動", "減輕居住環境擠迫帶來的心理壓抑感"],
+                strengths: `<h4>🛋️ 工作範疇</h4><p>規劃室內空間的動線、色彩、燈光與家具佈局，兼顧實用性與美學。</p><h4>🌟 專業專長</h4><ul><li><strong>無障礙空間規劃：</strong>敏銳發現舊樓中容易絆倒長者的障礙物，提供改善動線的草圖。</li><li><strong>色彩與情緒心理：</strong>運用色彩與採光改造劏房等惡劣環境，減輕居住者的心理壓抑感。</li><li><strong>實用改造技巧：</strong>教導基層家庭利用低成本物資優化收納空間，提升生活品質。</li></ul>`
+            },
+            {
+                name: "電影電視演員", avatar: "Oscar",
+                quizParams: ["極強的同理心與表達感染力", "缺乏社交互動的長者", "透過角色扮演與生動的短劇表演引導情緒抒發", "『人生如戲』長者互動戲劇治療", "讓壓抑的情緒得到釋放，重新找回生活熱情"],
+                strengths: `<h4>🎭 工作範疇</h4><p>透過揣摩劇本與角色，運用肢體語言、表情與聲音，在鏡頭前演繹不同的故事與人生。</p><h4>🌟 專業專長</h4><ul><li><strong>極強的同理心：</strong>因受過角色代入訓練，能迅速感受弱勢社群的情緒並建立共鳴。</li><li><strong>表達與感染力：</strong>能將沉悶的防騙講座或衛教知識轉化為生動的短劇表演。</li><li><strong>情緒引導：</strong>能策劃「戲劇治療」或角色扮演遊戲，引導壓抑的長者或 SEN 學童抒發感受。</li></ul>`
+            },
+            {
+                name: "廣告設計師", avatar: "Oliver4",
+                quizParams: ["精準洞察社會痛點與創意傳播", "被忽視的罕見病患者", "設計具震撼力與同理心的公益廣告喚起大眾關注", "『看見我們』創意公益海報聯展", "提升社會大眾的關注度，為群體爭取更多社會資源"],
+                strengths: `<h4>📢 工作範疇</h4><p>負責構思與製作各類商業及公益廣告，透過具感染力的視覺與文案，吸引受眾目光並傳遞核心訊息。</p><h4>🌟 專業專長</h4><ul><li><strong>精準洞察：</strong>能敏銳捕捉社會痛點，為弱勢社群設計出能引發大眾共鳴與同理心的公益廣告。</li><li><strong>創意傳播：</strong>善於利用社交媒體及吸睛標語，將長者防騙等生硬內容包裝成易於傳播的宣傳品。</li><li><strong>品牌重塑：</strong>能協助社福機構重新包裝形象，提升其服務的社會吸引力。</li></ul>`
+            }
+        ]
+    },
+    "工程": {
+        seed: "Toby",
+        professions: [
+            {
+                name: "機電工程技術員", avatar: "Max",
+                quizParams: ["硬核維修技能與排除機電隱患", "獨居長者", "即場修理損壞家電及安裝防跌照明設施", "『安居守護』家居水電緊急維修行動", "從根本上消除居住環境中的漏電或絆倒風險"],
+                strengths: `<h4>⚡ 工作範疇</h4><p>負責電力系統、冷氣、供水及消防設備的安裝、檢查與維修保養。</p><h4>🌟 專業專長</h4><ul><li><strong>排除安全隱患：</strong>能精準檢測獨居長者家中的漏電、電線老化或喉管漏水等危險。</li><li><strong>硬核維修技能：</strong>具備為弱勢家庭即場修理損壞家電或加裝照明燈的動手能力。</li><li><strong>防跌設施安裝：</strong>懂得計算受力點，為行動不便者在浴室安裝絕對穩固的扶手。</li></ul>`
+            },
+            {
+                name: "建築BIM協調員", avatar: "Sam",
+                quizParams: ["立體空間概念與工程安全意識", "缺乏無障礙設施的舊邨長者", "利用3D模型預先規劃最安全的無障礙通道與斜道改建", "舊區無障礙空間 3D 規劃大行動", "確保長者與輪椅人士在屋邨內安全且暢通地出行"],
+                strengths: `<h4>🏗️ 工作範疇</h4><p>運用建築資訊模擬（BIM）技術建立 3D 模型，協調不同工程部門避免施工衝突。</p><h4>🌟 專業專長</h4><ul><li><strong>立體空間概念：</strong>能為社區中心或慈善展覽規劃出最安全的疏散路線與空間佈局。</li><li><strong>科技與數據整合：</strong>擅長處理複雜資料，能協助建立社區求助個案的數位地圖。</li><li><strong>工程安全把關：</strong>對結構安全有極高標準，能為大型社區活動的舞台把關。</li></ul>`
+            },
+            {
+                name: "助理工程師", avatar: "Felix3",
+                quizParams: ["結構安全評估與邏輯解難能力", "居住在舊樓的基層家庭", "評估天花剝落的危險性並提供低成本修補方案", "舊區樓宇結構安全義診服務", "預防樓宇結構老化帶來的致命危險"],
+                strengths: `<h4>📐 工作範疇</h4><p>協助項目工程師規劃、設計及監督建築或土木工程的施工進度與質量。</p><h4>🌟 專業專長</h4><ul><li><strong>結構安全評估：</strong>能為居住在舊樓或寮屋的基層家庭，評估天花剝落或牆身裂縫的危險性。</li><li><strong>工程解難能力：</strong>善於運用工程知識，為社區的無障礙通道設計提供專業且低成本的方案。</li><li><strong>項目統籌：</strong>具備強大的項目管理能力，能統籌大型的社區義工家居維修大行動。</li></ul>`
+            },
+            {
+                name: "見習測量師", avatar: "Ivy2",
+                quizParams: ["精準計算預算與法規合約知識", "需要家居翻新的獨居長者", "協助辨識裝修工程的報價陷阱，防止被騙", "防騙裝修報價單解密茶座", "保障長者的微薄積蓄不被不良裝修公司騙取"],
+                strengths: `<h4>📏 工作範疇</h4><p>協助進行土地及物業測量，評估建築成本，處理工程合約及物業估價。</p><h4>🌟 專業專長</h4><ul><li><strong>成本控制：</strong>能精準計算社區改善工程的材料與預算，確保慈善資金不被浪費。</li><li><strong>法規知識：</strong>熟悉建築物條例，能協助弱勢社群辨識裝修工程的潛在陷阱。</li><li><strong>空間面積量度：</strong>能為居住在狹小劏房的家庭精準測量空間，提供最優化的傢俬擺放建議。</li></ul>`
+            },
+            {
+                name: "建築管工", avatar: "Luke2",
+                quizParams: ["現場指揮動員與實務建築工藝", "受颱風破壞的寮屋區居民", "迅速帶領義工隊進行泥水修補與災後復原", "災後緊急寮屋修補特遣隊", "以最快速度恢復災民的基本安全居住條件"],
+                strengths: `<h4>👷 工作範疇</h4><p>在前線監督地盤工人的日常施工，確保工程質量、進度及嚴格執行安全守則。</p><h4>🌟 專業專長</h4><ul><li><strong>職安健守門員：</strong>能教導長者及基層勞工日常生活中防範跌倒、觸電及搬運勞損的實用技巧。</li><li><strong>現場指揮力：</strong>擁有豐富前線領導經驗，能在災後復原或大型派發物資現場迅速指揮人群。</li><li><strong>實務建築工藝：</strong>精通泥水、油漆等實用工藝，能直接動手為弱勢家庭修補破損的牆面。</li></ul>`
+            },
+            {
+                name: "飛機維修技術員", avatar: "Noah2",
+                quizParams: ["極致嚴謹的排錯能力與精密修理", "依賴醫療輔具的傷健人士", "協助修復輪椅煞車系統或助聽器等精密儀器", "精密輔具維修與保養義診站", "確保他們最重要的行動與感知工具運作正常"],
+                strengths: `<h4>✈️ 工作範疇</h4><p>按照極度嚴格的航空標準，對飛機的機件、引擎及電子系統進行定期檢查與維修。</p><h4>🌟 專業專長</h4><ul><li><strong>極致的嚴謹與細心：</strong>能為獨居長者檢查家中電器時，揪出常人容易忽略的致命隱患。</li><li><strong>精密機械修理：</strong>具備修理精密設備的能力，能協助弱勢群體修復輪椅煞車等重要輔具。</li><li><strong>系統化排錯：</strong>擅長一步步拆解並解決複雜問題，能教導弱勢青年學習基礎維修技能。</li></ul>`
+            },
+            {
+                name: "人工智能技術助理", avatar: "Aneka2",
+                quizParams: ["自動化編程與科技普及應用", "缺乏學習資源的基層學童", "教導他們寫出簡單的實用小程式或組裝機械人", "『科技童夢』基層學童編程工作坊", "打破跨代數碼鴻溝，利用科技知識提升他們未來的競爭力"],
+                strengths: `<h4>🤖 工作範疇</h4><p>協助開發、編程及維護自動化機械人與智能系統，應用於工業或服務行業。</p><h4>🌟 專業專長</h4><ul><li><strong>樂齡科技應用：</strong>能為獨居長者配置陪伴型機械人或智能語音助手，提供全天候互動支援。</li><li><strong>自動化流程：</strong>懂得編寫程式，為 NGO 自動化繁瑣的物資登記流程，大幅提升救援效率。</li><li><strong>STEM 普及：</strong>能為基層兒童舉辦免費的機械人編程工作坊，激發他們對科技的興趣。</li></ul>`
+            },
+            {
+                name: "智慧城市科技技術員", avatar: "George3",
+                quizParams: ["物聯網 (IoT) 感測器應用與節能改造", "獨居長者", "安裝跌倒偵測感測器並將警報實時連接至社工", "『智能護航』獨居長者 IoT 安全網", "在發生意外時能第一時間自動通報，挽救生命"],
+                strengths: `<h4>🏙️ 工作範疇</h4><p>安裝及維護城市中的物聯網 (IoT) 感測器、智能照明及環境監測系統，提升運作效率。</p><h4>🌟 專業專長</h4><ul><li><strong>居家安全監測：</strong>為弱勢長者安裝低成本的跌倒偵測或煙霧報警感測器，實時傳送警報。</li><li><strong>節能與環保改造：</strong>懂得運用智能插座及 LED 方案，幫助低收入家庭降低水電開支。</li><li><strong>科技生活融入：</strong>擅長將冷冰冰的科技轉化為實用的生活輔助，提升長者對智能生活的接受度。</li></ul>`
+            }
+        ]
+    },
+    "酒店及旅遊": {
+        seed: "Bella",
+        professions: [
+            {
+                name: "酒店客務主任", avatar: "Zoe",
+                quizParams: ["五星級款待精神與危機應變", "少數族裔家庭", "以極大的包容心與禮儀提供被尊重的接待體驗", "『賓至如歸』社區共融體驗日", "打破文化隔膜，讓他們在社區中獲得高度的尊重感"],
+                strengths: `<h4>🛎️ 工作範疇</h4><p>在酒店前台處理客人的登記入住、解答疑難、處理投訴，提供優質的款待體驗。</p><h4>🌟 專業專長</h4><ul><li><strong>五星級款待精神：</strong>具備極佳的禮儀與態度，能讓參與活動的弱勢社群感受到被高度尊重。</li><li><strong>危機處理與應變：</strong>擅長在混亂的活動現場安撫焦躁的參加者，並迅速解決突發問題。</li><li><strong>跨文化溝通：</strong>擁有接待各國旅客的經驗，非常適合服務少數族裔家庭，打破語言隔膜。</li></ul>`
+            },
+            {
+                name: "餐飲營運督導", avatar: "Luke",
+                quizParams: ["食物衛生安全與平價營養餐單設計", "低收入家庭", "帶領親子廚藝工作坊並傳授便宜又營養的食譜", "『美味同享』平價健康廚藝班", "改善基層家庭的日常飲食質素與增進親子關係"],
+                strengths: `<h4>🍽️ 工作範疇</h4><p>管理餐廳日常運作，確保食物品質、衛生標準及團隊服務達標。</p><h4>🌟 專業專長</h4><ul><li><strong>食物衛生安全：</strong>嚴格把關社區宴會或派飯活動的食材處理，杜絕食物中毒風險。</li><li><strong>餐單與營養規劃：</strong>能為患有慢性病的長者或低收入家庭設計平價但營養均衡的菜單。</li><li><strong>活動統籌力：</strong>能流暢地帶領百人級別的社區餐飲活動，確保出餐效率。</li></ul>`
+            },
+            {
+                name: "旅遊顧問", avatar: "Chloe3",
+                quizParams: ["無障礙路線規劃與後勤統籌", "行動不便的輪椅人士", "精準策劃零障礙的本地觀光路線及交通接駁", "『無障礙世界』本地探索微旅行", "讓鮮少外出的他們能安全且放心地擴闊生活視野"],
+                strengths: `<h4>🗺️ 工作範疇</h4><p>為客戶規劃旅遊行程、預訂機票酒店，並提供目的地景點與簽證資訊的專業建議。</p><h4>🌟 專業專長</h4><ul><li><strong>無障礙路線規劃：</strong>熟知各地交通與設施，能為輪椅人士或長者精準策劃零障礙觀光路線。</li><li><strong>多元文化分享：</strong>能透過舉辦旅遊見聞分享會，讓鮮少有機會外出的基層兒童「看見世界」。</li><li><strong>後勤統籌能力：</strong>在舉辦社區郊遊活動時，能完美安排交通接駁、餐飲與時間表。</li></ul>`
+            },
+            {
+                name: "活動及展覽統籌助理", avatar: "Sam3",
+                quizParams: ["大型活動執行與細節體驗管理", "基層家庭的兒童", "利用燈光及動線安排營造極具歡樂氣氛的嘉年華", "『童創夢想』社區節日嘉年華", "為缺乏娛樂資源的兒童帶來難忘的節日快樂回憶"],
+                strengths: `<h4>🎫 工作範疇</h4><p>協助策劃及執行各類會議、婚宴、展覽或大型企業活動，確保流程順暢無誤。</p><h4>🌟 專業專長</h4><ul><li><strong>大型活動執行：</strong>具備強大的多任務處理能力，能完美統籌社區的節日嘉年華或慈善拍賣會。</li><li><strong>細節與體驗管理：</strong>懂得如何為參加的弱勢家庭營造出極具儀式感與歡樂的氛圍。</li><li><strong>風險管理：</strong>能針對戶外活動預先制定嚴密的後備方案 (Plan B) 與人群安全措施。</li></ul>`
+            },
+            {
+                name: "品酒師助理", avatar: "Leo3",
+                quizParams: ["敏銳的感官品鑑與高雅生活品味", "視障或聽障人士", "策劃專屬的「香氣與味覺感知」體驗工作坊", "『感官甦醒』盲品香氣探索之旅", "透過非視覺的感官刺激，豐富他們的精神與文化生活"],
+                strengths: `<h4>🍷 工作範疇</h4><p>協助品酒師管理酒窖、採購酒類，並向餐廳客人提供專業的餐酒搭配建議。</p><h4>🌟 專業專長</h4><ul><li><strong>感官品鑑轉化：</strong>擁有極佳的嗅覺與味覺，能為視障人士策劃專屬的「香氣與味覺感知」體驗。</li><li><strong>生活品味教育：</strong>能為即將步入職場的弱勢青年提供西式商務餐桌禮儀培訓，提升自信。</li><li><strong>精細庫存管理：</strong>擅長在嚴格條件下儲存敏感物品，能協助管理需要溫控的特殊捐贈醫療物資。</li></ul>`
+            },
+            {
+                name: "康樂及體育主任", avatar: "Toby3",
+                quizParams: ["氣氛帶動與體適能復健指導", "患有痛症的基層勞工", "教導安全的伸展運動並提供免費的痛症舒緩教學", "『健康齊動』社區痛症舒緩體操班", "實質減輕他們的身體勞損與改善日常活動能力"],
+                strengths: `<h4>⚽ 工作範疇</h4><p>在會所、酒店或郵輪上策劃及帶領康體活動或健身課程，促進客人身心健康。</p><h4>🌟 專業專長</h4><ul><li><strong>氣氛帶動與破冰：</strong>極具活力，擅長利用團體遊戲迅速打破參加者之間的隔膜。</li><li><strong>體適能與復健：</strong>懂得設計安全的運動處方，能教導長者防跌健體操或痛症舒緩運動。</li><li><strong>戶外安全管理：</strong>具備戶外急救知識，能在帶領弱勢群體進行郊遊時提供最高安全保障。</li></ul>`
+            },
+            {
+                name: "航空機艙服務員", avatar: "Mia3",
+                quizParams: ["高壓危機處理與極致的同理心", "情緒容易躁動的 SEN 學童", "以無可挑剔的耐心與專業儀態安撫他們的不安情緒", "『衝上雲霄』高空禮儀與自信訓練班", "透過禮儀與自信培訓，提升他們未來融入社會的能力"],
+                strengths: `<h4>🛫 工作範疇</h4><p>在飛機上執行嚴格的安全程序，處理緊急事故，並提供高品質的機上服務。</p><h4>🌟 專業專長</h4><ul><li><strong>高壓危機處理：</strong>受過嚴格急救訓練，能在社區突發事件中保持冷靜並迅速救援。</li><li><strong>極致的包容與耐心：</strong>習慣應對各種情緒的乘客，能以高度同理心安撫情緒不穩的 SEN 學童。</li><li><strong>專業儀態培訓：</strong>能為弱勢群體舉辦「專業形象與溝通技巧」培訓，幫助面試脫穎而出。</li></ul>`
+            }
+        ]
+    },
+    "資訊科技": {
+        seed: "Caleb",
+        professions: [
+            {
+                name: "網絡安全分析員", avatar: "Finn",
+                quizParams: ["防範駭客攻擊與科技掃盲", "獨居長者", "拆解最新的假網站與視像騙案，設定隱私防護", "『防騙守門員』手機安全健檢站", "保護他們免受網絡詐騙，消除對使用科技的恐懼感"],
+                strengths: `<h4>🛡️ 工作範疇</h4><p>監測網絡系統，防範駭客攻擊，保護企業與客戶的數據與私隱安全。</p><h4>🌟 專業專長</h4><ul><li><strong>防騙專家：</strong>對最新釣魚短訊、假網站與視像騙案瞭如指掌，能教導長者防範詐騙。</li><li><strong>系統健檢：</strong>能迅速協助弱勢群體清理手機中的惡意軟件，設定嚴密的隱私防護。</li><li><strong>資訊倫理：</strong>能教導社區年輕人正確的網絡使用道德與私隱保護觀念。</li></ul>`
+            },
+            {
+                name: "程式編寫員", avatar: "Ethan",
+                quizParams: ["邏輯解難能力與使用者介面 (UI) 優化", "視力及記憶力衰退的長者", "開發字體極大且帶有語音提示的日常備忘小工具", "『長者智易記』專屬手機程式開發", "解決長者經常忘記吃藥或覆診的日常生活痛點"],
+                strengths: `<h4>⌨️ 工作範疇</h4><p>編寫代碼，開發網頁、手機應用程式或內部系統，解決數碼化需求。</p><h4>🌟 專業專長</h4><ul><li><strong>UI/UX 優化概念：</strong>懂得為視力不佳的長者調整手機字體、設定無障礙快捷鍵。</li><li><strong>客製化工具開發：</strong>能利用編程為義工團隊寫出快速登記求助物資的小程式。</li><li><strong>邏輯解難教學：</strong>能透過編程基礎概念，訓練基層學童的邏輯思考能力。</li></ul>`
+            },
+            {
+                name: "數據分析助理", avatar: "Jack3",
+                quizParams: ["精準痛點挖掘與數據視覺化", "生活在隱蔽社區的貧窮家庭", "利用大數據找出社區中最缺乏支援的隱蔽黑點", "『看見隱蔽』基層需求數據發佈與物資配對", "確保社會救援物資能精準送達最被忽視的弱勢群體手中"],
+                strengths: `<h4>📊 工作範疇</h4><p>收集、清理並利用統計工具分析龐大數據，從中發掘趨勢並製作可視化圖表。</p><h4>🌟 專業專長</h4><ul><li><strong>精準痛點挖掘：</strong>能透過分析社福機構的求助數據，精準找出區內最迫切的隱藏需求。</li><li><strong>數據視覺化：</strong>將複雜的公共衛生或防騙統計數字，轉化成一目了然的圖表。</li><li><strong>效益量化：</strong>擅長以數據量化社區活動的成效，幫助 NGO 撰寫具說服力的報告。</li></ul>`
+            },
+            {
+                name: "手機應用程式開發員", avatar: "Sophie3",
+                quizParams: ["長者友善設計與流動科技教學", "獨居長者", "開發結合定位功能的『一鍵求救』小工具", "『長者智易用』App 開發與教學工作坊", "直接提升獨居長者的居家安全與緊急救援效率"],
+                strengths: `<h4>📱 工作範疇</h4><p>專注於 iOS 或 Android 平台的應用程式 (App) 開發、測試及上架維護。</p><h4>🌟 專業專長</h4><ul><li><strong>長者友善設計：</strong>能開發字體大、按鈕明顯、操作直覺的「極簡版」生活必備 App。</li><li><strong>生活痛點解決：</strong>開發結合定位的求救 App 或服藥提醒工具，提升居家安全。</li><li><strong>流動科技教學：</strong>能以最有效的方法教導基層市民使用各類政府及醫療福利 App。</li></ul>`
+            },
+            {
+                name: "雲端系統技術支援專員", avatar: "Oliver3",
+                quizParams: ["遠程支援故障排除與雲端資源普及", "基層學童家庭", "提供免費的舊電腦維修、寬頻設定及雲端備份教學", "『數碼童行』基層學童電腦義修站", "確保學童能順利進行網上學習，避免因設備落後而失學"],
+                strengths: `<h4>☁️ 工作範疇</h4><p>協助企業維護雲端伺服器，處理日常的 IT 硬件與網絡連線故障求助。</p><h4>🌟 專業專長</h4><ul><li><strong>遠程支援與維修：</strong>擅長快速診斷並解決電腦問題，能為基層學童提供免費舊電腦維修。</li><li><strong>雲端資源普及：</strong>能協助 NGO 免費部署及使用安全的雲端協作工具，提升服務效率。</li><li><strong>資訊備份教育：</strong>教導長者或小商戶安全地在雲端備份珍貴照片或重要文件。</li></ul>`
+            },
+            {
+                name: "網絡工程師助理", avatar: "Finn3",
+                quizParams: ["解決網絡連線困難與家居網絡安全", "居住在劏房的基層家庭", "解決 Wi-Fi 訊號死角並設定家長監控防火牆", "『暢通無阻』劏房網絡改善大行動", "保護基層學童免受網絡不良資訊攻擊，並改善學習環境"],
+                strengths: `<h4>🌐 工作範疇</h4><p>設計、安裝及維護企業內部的路由器與防火牆，確保網絡通訊的穩定與安全。</p><h4>🌟 專業專長</h4><ul><li><strong>跨越數碼鴻溝：</strong>為居住在舊樓或偏遠村落的基層家庭，解決寬頻連接困難。</li><li><strong>家居網絡安全：</strong>設定家居路由器的家長監控功能，保護基層學童免受網絡不良資訊攻擊。</li><li><strong>戶外通訊支援：</strong>在舉辦戶外社區嘉年華時，迅速搭建穩定且安全的臨時無線網絡。</li></ul>`
+            },
+            {
+                name: "多媒體及 VR 開發員", avatar: "Ruby3",
+                quizParams: ["沉浸式心理療癒與情境模擬訓練", "有特殊教育需要 (SEN) 的學童", "開發模擬過馬路的 VR 遊戲，讓他們在安全環境下練習", "『虛擬任意門』SEN 兒童生活技能訓練", "在絕對安全的虛擬環境中提升實體生活技能與自信"],
+                strengths: `<h4>🥽 工作範疇</h4><p>利用遊戲引擎與 3D 建模技術，開發 VR/AR 沉浸式體驗及互動多媒體內容。</p><h4>🌟 專業專長</h4><ul><li><strong>沉浸式心理療癒：</strong>能為行動不便的長者戴上 VR 眼鏡，讓他們「瞬間轉移」舒緩抑鬱。</li><li><strong>情境模擬訓練：</strong>開發模擬超市購物的 VR 遊戲，幫助 SEN 學童在安全環境下練習生活技能。</li><li><strong>趣味互動科普：</strong>製作結合 AR 的趣味小冊子，讓基層兒童看到立體動畫提升學習動機。</li></ul>`
+            },
+            {
+                name: "人工智能應用開發助理", avatar: "Caleb3",
+                quizParams: ["訓練機器學習模型與無障礙科技輔助", "視障人士", "運用圖像辨識技術，開發能朗讀前方路況的手機工具", "『AI 導盲犬』智能輔助工具體驗日", "利用尖端 AI 技術直接克服生理障礙，提升生活自理能力"],
+                strengths: `<h4>🧠 工作範疇</h4><p>協助訓練機器學習模型，開發具備語音辨識或自然語言處理能力的 AI 應用程式。</p><h4>🌟 專業專長</h4><ul><li><strong>AI 語音陪伴：</strong>為獨居長者客製化能用方言溝通、提醒服藥並陪聊的智能助手。</li><li><strong>無障礙科技輔助：</strong>運用圖像辨識技術，開發能為視障人士「朗讀」前方路況的工具。</li><li><strong>新科技賦能：</strong>為弱勢青年舉辦生成式 AI 實用工作坊，幫助他們提升職場競爭力。</li></ul>`
+            }
+        ]
+    },
+    "跨學科課程": {
+        seed: "Luna",
+        professions: [
+            {
+                name: "藝術科技 (Arts Tech) 設計師", avatar: "Mia",
+                quizParams: ["結合編程與藝術美學創造虛擬體驗", "行動不便的傷健人士", "利用 VR 眼鏡讓他們『瞬間轉移』到海外旅遊", "『感官新視界』沉浸式互動光影展", "突破物理身體的限制，豐富他們的精神與休閒生活"],
+                strengths: `<h4>🥽 工作範疇</h4><p>結合編程技術與藝術美學，利用 VR、AR 或光影投射創造沉浸式的互動體驗。</p><h4>🌟 專業專長</h4><ul><li><strong>虛擬感官體驗：</strong>能為行動不便的傷健人士戴上 VR 眼鏡，讓他們體驗海外旅遊。</li><li><strong>互動舒壓治療：</strong>設計透過肢體動作改變光影的互動裝置，幫助壓抑的學童釋放情緒。</li><li><strong>跨界別解難：</strong>能將冷硬的科技包裝成有溫度的藝術品，更容易被弱勢社群接受。</li></ul>`
+            },
+            {
+                name: "文化活動統籌", avatar: "Noah",
+                quizParams: ["宏觀統籌力與跨部門社區資源網絡", "缺乏娛樂資源的基層家庭", "完美拼湊各學科專長，統籌大型社區慈善藝術節", "『藝聚街坊』大型跨界社區文化祭", "讓弱勢社群能平等且免費地參與高質素的文化生活"],
+                strengths: `<h4>🎪 工作範疇</h4><p>策劃大型展覽、藝術節或社區文化項目，統籌場地、表演者及跨部門資源。</p><h4>🌟 專業專長</h4><ul><li><strong>宏觀統籌力：</strong>能夠將不同學科同學的專長完美拼湊成一個大型慈善嘉年華。</li><li><strong>社區資源網絡：</strong>熟悉區內不同的 NGO 與贊助商，能為活動找尋最佳合作夥伴。</li><li><strong>流程與情緒設計：</strong>懂得如何鋪排節奏，確保參加的弱勢群體能保持高昂的參與度。</li></ul>`
+            },
+            {
+                name: "沉浸式體驗館設計師", avatar: "Luna3",
+                quizParams: ["聲光音效整合與感官環境營造", "患有自閉症的特殊學童", "設計光線柔和且充滿安全感的多感官舒緩室 (Snoezelen)", "『心靈綠洲』SEN學童多感官體驗計劃", "幫助他們在安全環境中有效釋放壓力與穩定情緒"],
+                strengths: `<h4>🌌 工作範疇</h4><p>整合空間設計、聲光音效與數位互動技術，打造全方位的感官包覆空間與主題展館。</p><h4>🌟 專業專長</h4><ul><li><strong>感官舒緩空間：</strong>能為 SEN 學童設計出光線柔和、充滿安全感的多感官舒緩室。</li><li><strong>共情體驗營造：</strong>利用聲光效果設計「老化體驗館」，讓公眾切身感受弱勢困境。</li><li><strong>空間敘事：</strong>善於運用環境來說故事，讓參與者無需文字也能產生深刻共鳴。</li></ul>`
+            },
+            {
+                name: "數碼藝術裝置支援技術員", avatar: "Oscar3",
+                quizParams: ["感測科技整合與無障礙互動改裝", "視障或輪椅人士", "將一般藝術裝置改裝成適合他們也能輕鬆參與的版本", "『無礙藝術』互動裝置科技改裝計劃", "確保科技藝術的普及性，落實真正的文化平權"],
+                strengths: `<h4>🎨 工作範疇</h4><p>負責安裝及維護互動投影與各類感測器，確保數位藝術展品的穩定運作。</p><h4>🌟 專業專長</h4><ul><li><strong>科技與硬件整合：</strong>懂得將艱澀的科技轉化為長者友善的互動遊戲裝置。</li><li><strong>安全與除錯把關：</strong>確保社區互動藝術裝置在大量人群使用下安全、不漏電。</li><li><strong>創意與實務平衡：</strong>能在藝術家的天馬行空與現實技術限制中找到完美平衡點。</li></ul>`
+            },
+            {
+                name: "博物館策展助理", avatar: "Bella3",
+                quizParams: ["社區故事挖掘與文化平權推廣", "舊區的獨居長者", "整理他們的昔日故事，策劃成具歷史價值的回憶展覽", "『歲月留痕』社區歷史長者口述展", "肯定長者過往對社會的貢獻，幫助他們建立社會認同感"],
+                strengths: `<h4>🖼️ 工作範疇</h4><p>協助展覽的主題構思、展品搜集、空間佈置規劃以及撰寫導賞文案。</p><h4>🌟 專業專長</h4><ul><li><strong>社區故事挖掘：</strong>擅長發掘舊區長者的生活故事，策劃成具歷史價值的回憶展覽。</li><li><strong>文化平權推廣：</strong>將高深的藝術轉化為淺白的導賞，帶領低收入家庭走進畫廊。</li><li><strong>弱勢群體賦能：</strong>策劃展出精神復元人士的藝術創作，幫助他們建立社會認同。</li></ul>`
+            },
+            {
+                name: "大型藝術節統籌助理", avatar: "Felix4",
+                quizParams: ["跨界資源協調與大型活動統籌", "居住在偏遠鄉村的基層家庭", "統籌交通與物資，將大型藝術嘉年華帶入偏遠村落", "『藝術落區』偏遠鄉村文化嘉年華", "打破地理限制，讓偏遠弱勢社群也能享受高品質文化生活"],
+                strengths: `<h4>🎊 工作範疇</h4><p>協助統籌包含多種表演藝術及戶外裝置的大型節慶活動，處理後勤與聯絡。</p><h4>🌟 專業專長</h4><ul><li><strong>跨界溝通協調：</strong>擁有極強的談判技巧，能聯絡不同團體共同促成社區藝術節。</li><li><strong>人群安全管理：</strong>熟悉大型戶外活動的人流控制，確保弱勢群體得到安全保障。</li><li><strong>資源調度優化：</strong>能在資源極度有限的情況下，靈活調動各方物資完成任務。</li></ul>`
+            },
+            {
+                name: "樂齡科技應用專員", avatar: "Leo4",
+                quizParams: ["精準需求配對與科技抗拒感消除", "抗拒新事物的獨居長者", "用長者聽得懂的比喻，手把手教導使用智能防跌通訊設備", "『智叻銀髮族』樂齡科技試用體驗日", "成功讓科技融入長者生活，提升居家安老的安全性"],
+                strengths: `<h4>🧓 工作範疇</h4><p>專研結合老年學與創新科技的產品，推動科技產品在安老服務中的應用。</p><h4>🌟 專業專長</h4><ul><li><strong>精準需求配對：</strong>了解長者退化痛點，為不同健康狀況的長者配對最合適的智能設備。</li><li><strong>科技抗拒消除：</strong>具備極大耐性，擅長用長者聽得懂的比喻教導使用新科技。</li><li><strong>適老化改造反饋：</strong>能向開發團隊提出改善建議，讓科技產品更符合長者的直覺。</li></ul>`
+            }
+        ]
+    },
+    "自由創作 (不限學科)": {
+        seed: "Student", 
+        professions: [
+            {
+                name: "跨學科創新實踐者", avatar: "Student",
+                quizParams: ["打破學科界限與靈活的創意解難能力", "被社會忽略的邊緣弱勢社群", "結合我自身的獨特興趣，提供非傳統的支援", "『創意無界限』原創社區互動體驗", "打破常規的死板援助，為他們帶來實質的生活改善與巨大的心靈慰藉"],
+                strengths: `<h4>✨ 核心理念</h4><p>打破單一學科的界限，結合你擁有的任何獨特技能或興趣（如攝影、音樂、體育、手作、語言等）。</p><h4>🌟 專業特長</h4><ul><li><strong>創意解難：</strong>利用跳出框架的思維解決社區問題。</li><li><strong>度身訂造：</strong>為弱勢社群設計非傳統的支援服務，提供耳目一新的體驗與關懷。</li><li><strong>無限可能：</strong>融合不同領域的知識，創造最具特色的社會實踐項目。</li></ul>`
+            }
+        ]
+    }
+};
+
+// ==========================================
+// 全局狀態與 UI 控制邏輯
+// ==========================================
+let currentDiscipline = "";
+let currentProfession = null;
+let quizQuestions = [];
+let currentQuizIndex = 0;
+
+function switchView(viewId) {
+    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+    document.getElementById(viewId).classList.add('active-view');
+    window.scrollTo(0, 0);
+}
+
+function openModal(modalId) {
+    document.getElementById(modalId).style.display = 'flex';
+}
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+function openDiscipline(discName) {
+    currentDiscipline = discName;
+    const discData = data[discName];
+    
+    document.getElementById('disc-title').innerText = discName;
+    document.getElementById('disc-avatar').src = `https://api.dicebear.com/7.x/adventurer/svg?seed=${discData.seed}&backgroundColor=e0eafc`;
+
+    const profList = document.getElementById('prof-list');
+    profList.innerHTML = "";
+    
+    if(discName === "自由創作 (不限學科)") {
+        initQuiz(0);
+        return;
+    }
+    
+    discData.professions.forEach((prof, index) => {
+        profList.innerHTML += `
+            <div class="prof-btn" onclick="initQuiz(${index})">
+                <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=${prof.avatar}&backgroundColor=f0f3f8" alt="${prof.name}">
+                <div>
+                    <h3>${prof.name}</h3>
+                    <span style="font-size:14px; color:#888;">點擊進行解鎖測驗 👉</span>
+                </div>
+            </div>
+        `;
+    });
+
+    switchView('view-discipline');
+}
+
+// ==========================================
+// 飛鏢解鎖測驗引擎 (結合專屬錯誤選項池)
+// ==========================================
+function getWrongOptions(discName) {
+    if(wrongPools[discName]) return wrongPools[discName];
+    return wrongPools["跨學科課程"]; // Fallback
+}
+
+function generateQuizData(profName, params, discName) {
+    const wPool = getWrongOptions(discName);
+    
+    return [
+        {
+            q: `做為一名「${profName}」從業員，你應該具備以下哪些特長 / 專業知識？`,
+            options: [
+                { text: params[0], isCorrect: true },
+                { text: wPool.strengths[0].text, feedback: wPool.strengths[0].fb },
+                { text: wPool.strengths[1].text, feedback: wPool.strengths[1].fb },
+                { text: wPool.strengths[2].text, feedback: wPool.strengths[2].fb }
+            ].sort(() => Math.random() - 0.5)
+        },
+        {
+            q: `你剛剛提到的專業知識，能為「${params[1]}」提供哪些最實質的幫助？`,
+            options: [
+                { text: params[2], isCorrect: true },
+                { text: wPool.helps[0].text, feedback: wPool.helps[0].fb },
+                { text: wPool.helps[1].text, feedback: wPool.helps[1].fb },
+                { text: wPool.helps[2].text, feedback: wPool.helps[2].fb }
+            ].sort(() => Math.random() - 0.5)
+        },
+        {
+            q: `如果舉辦「${params[3]}」，可以幫助改善哪方面的情況？`,
+            options: [
+                { text: params[4], isCorrect: true },
+                { text: wPool.improvements[0].text, feedback: wPool.improvements[0].fb },
+                { text: wPool.improvements[1].text, feedback: wPool.improvements[1].fb },
+                { text: wPool.improvements[2].text, feedback: wPool.improvements[2].fb }
+            ].sort(() => Math.random() - 0.5)
+        }
+    ];
+}
+
+function initQuiz(index) {
+    currentProfession = data[currentDiscipline].professions[index];
+    const params = currentProfession.quizParams;
+    
+    quizQuestions = generateQuizData(currentProfession.name, params, currentDiscipline);
+    currentQuizIndex = 0;
+    
+    renderQuizQuestion();
+    switchView('view-quiz');
+}
+
+function renderQuizQuestion() {
+    const qData = quizQuestions[currentQuizIndex];
+    
+    document.getElementById('quiz-title-text').innerText = `解鎖任務 (${currentQuizIndex + 1}/3)`;
+    document.getElementById('quiz-question-text').innerText = qData.q;
+    
+    const feedbackBox = document.getElementById('quiz-feedback');
+    feedbackBox.style.display = 'none';
+    feedbackBox.className = 'quiz-feedback';
+    document.getElementById('quiz-next-btn').style.display = 'none';
+    
+    const dart = document.getElementById('dart-icon');
+    dart.className = 'dart-item';
+
+    const optionsContainer = document.getElementById('quiz-options-container');
+    optionsContainer.innerHTML = '';
+    
+    qData.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn';
+        btn.innerText = opt.text;
+        // 傳遞 feedback 避免引號問題
+        btn.onclick = () => selectOption(btn, opt.isCorrect, opt.feedback);
+        optionsContainer.appendChild(btn);
+    });
+}
+
+function selectOption(btn, isCorrect, feedback) {
+    const dart = document.getElementById('dart-icon');
+    const feedbackBox = document.getElementById('quiz-feedback');
+    
+    const allBtns = document.querySelectorAll('.quiz-opt-btn');
+    allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+    if (isCorrect) {
+        btn.classList.add('correct');
+        dart.className = 'dart-item hit-center'; 
+        
+        feedbackBox.innerHTML = `🎉 <strong>答對了！</strong> 完美命中紅心！`;
+        feedbackBox.className = 'quiz-feedback success';
+        feedbackBox.style.display = 'block';
+        
+        setTimeout(() => {
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.style.display = 'inline-block';
+            nextBtn.innerText = (currentQuizIndex === 2) ? "🔓 解鎖進入資料庫！" : "下一題 ▶";
+        }, 600);
+    } else {
+        btn.classList.add('wrong');
+        dart.className = 'dart-item hit-edge'; 
+        
+        feedbackBox.innerHTML = `❌ <strong>偏離目標：</strong> ${feedback}`;
+        feedbackBox.className = 'quiz-feedback error';
+        feedbackBox.style.display = 'block';
+        
+        setTimeout(() => {
+            dart.className = 'dart-item';
+            allBtns.forEach(b => {
+                if (!b.classList.contains('wrong')) b.style.pointerEvents = 'auto';
+            });
+        }, 1500);
+    }
+}
+
+function nextQuizQuestion() {
+    currentQuizIndex++;
+    if (currentQuizIndex < 3) {
+        renderQuizQuestion();
+    } else {
+        openProfessionActual();
+    }
+}
+
+function openProfessionActual() {
+    document.getElementById('prof-title').innerText = currentProfession.name;
+    document.getElementById('prof-avatar').src = `https://api.dicebear.com/7.x/adventurer/svg?seed=${currentProfession.avatar}&backgroundColor=e0eafc`;
+    
+    document.getElementById('content-strengths').innerHTML = currentProfession.strengths;
+    switchView('view-brainstorm');
+}
+
+</script>
+</body>
+</html>
